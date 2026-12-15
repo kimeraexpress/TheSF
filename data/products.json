@@ -2,7 +2,7 @@
   {
     "id": "ash-mxoxhfxm",
     "category": "ash",
-    "subcategory": "static",
+    "subcategory": "frozen",
     "farm": "VVS TANGER",
     "strain": "VVS TANGER FROZEN SIFT 160/90u",
     "title": "VVS TANGER FROZEN SIFT 160/90u",
@@ -79,20 +79,6 @@
     "videoSrc": "assets/videos/drop-1792679097788-8374588017240653917.mov",
     "availability": "Disponibile su Lista Privata",
     "description": "STRAIN DISPONIBILI :\n• BLACK CHERRY \n• FF X RIMOWA \n• FF X 24K \n• GRAPE GASOLINE \n• HASHBURGER X TROPCHERRY \n• GALAXY MELON",
-    "tags": [
-      "ASH"
-    ]
-  },
-  {
-    "id": "ash-mvjmhn1h",
-    "category": "ash",
-    "subcategory": "static",
-    "farm": "BLACK MAGIC FARM",
-    "strain": "BLACK MAGIC STATIC SIFT",
-    "title": "BLACK MAGIC STATIC SIFT",
-    "videoSrc": "assets/videos/drop-1792678494437-1405803530610451324.mp4",
-    "availability": "Disponibile su Lista Privata",
-    "description": "STRAIN DISPONIBILI :\n• YELLOW GMOZ \n• ORANGE SQUEEZE \n• TROPCHERRY",
     "tags": [
       "ASH"
     ]
