@@ -4,6 +4,8 @@
     <script>
       if (window.location.hostname.includes('details')) {
         window.location.replace('details.html');
+      } else {
+        document.documentElement.classList.add('tsf-holiday-mode');
       }
     </script>
     <meta charset="utf-8" />
@@ -26,7 +28,7 @@
       rel="stylesheet"
     />
     
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=holiday1" />
   </head>
   <body>
     <!-- Background Smoke & Ambient Light -->
@@ -142,6 +144,6 @@
       </section>
     </main>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=holiday1"></script>
   </body>
 </html>

@@ -283,14 +283,68 @@ document.addEventListener("keydown", (e) => {
 });
 
 // ============================================================================
+// TEMPORARY HOLIDAY BANNER MODE
+// ============================================================================
+const HOLIDAY_MODE = true;
+
+function isHolidayBannerActive() {
+  return HOLIDAY_MODE && !window.location.hostname.includes("details");
+}
+
+function renderHolidayBanner() {
+  document.documentElement.classList.add("tsf-holiday-mode");
+  document.querySelectorAll("video").forEach((video) => {
+    try {
+      video.pause();
+    } catch (e) {}
+  });
+
+  if (document.getElementById("tsfHolidayBanner") || !document.body) return;
+
+  const banner = document.createElement("section");
+  banner.id = "tsfHolidayBanner";
+  banner.className = "tsf-holiday-banner";
+  banner.setAttribute("aria-label", "Buone Feste da The Smoke Farm - Back Soon");
+  banner.innerHTML = `
+    <div class="tsf-holiday-banner__card">
+      <div class="tsf-holiday-banner__media">
+        <img
+          src="assets/banner-tsf.jpg?v=1"
+          alt="Buone Feste da The Smoke Farm Italy"
+          class="tsf-holiday-banner__img"
+        />
+      </div>
+      <div class="tsf-holiday-banner__copy">
+        <h1 class="tsf-holiday-banner__title">
+          BUONE FESTE A TUTTI DA <span>THE SMOKE FARM</span>
+        </h1>
+        <p class="tsf-holiday-banner__subtitle">
+          <span class="tsf-holiday-banner__dot" aria-hidden="true"></span>
+          <span>BACK SOON</span>
+        </p>
+      </div>
+    </div>
+  `;
+  document.body.prepend(banner);
+}
+
+// ============================================================================
 // INITIALIZATION
 // ============================================================================
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => {
-    bindVideoCardEvents();
-    loadDynamicProducts();
-  });
-} else {
+function startApp() {
+  if (isHolidayBannerActive()) {
+    renderHolidayBanner();
+    return;
+  }
   bindVideoCardEvents();
   loadDynamicProducts();
+}
+
+if (document.readyState === "loading") {
+  if (isHolidayBannerActive()) {
+    document.documentElement.classList.add("tsf-holiday-mode");
+  }
+  document.addEventListener("DOMContentLoaded", startApp);
+} else {
+  startApp();
 }
