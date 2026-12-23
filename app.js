@@ -304,26 +304,14 @@ function renderHolidayBanner() {
   const banner = document.createElement("section");
   banner.id = "tsfHolidayBanner";
   banner.className = "tsf-holiday-banner";
-  banner.setAttribute("aria-label", "Buone Feste da The Smoke Farm - Back Soon");
+  banner.setAttribute("aria-label", "Buone Feste da The Smoke Farm Italy");
   banner.innerHTML = `
-    <div class="tsf-holiday-banner__card">
-      <div class="tsf-holiday-banner__media">
-        <img
-          src="assets/banner-tsf.jpg?v=1"
-          alt="Buone Feste da The Smoke Farm Italy"
-          class="tsf-holiday-banner__img"
-        />
-      </div>
-      <div class="tsf-holiday-banner__copy">
-        <h1 class="tsf-holiday-banner__title">
-          BUONE FESTE A TUTTI DA <span>THE SMOKE FARM</span>
-        </h1>
-        <p class="tsf-holiday-banner__subtitle">
-          <span class="tsf-holiday-banner__dot" aria-hidden="true"></span>
-          <span>BACK SOON</span>
-        </p>
-      </div>
-    </div>
+    <div class="tsf-holiday-banner__bg" aria-hidden="true"></div>
+    <img
+      src="assets/banner-tsf.jpg?v=1"
+      alt="Buone Feste da The Smoke Farm Italy"
+      class="tsf-holiday-banner__img"
+    />
   `;
   document.body.prepend(banner);
 }
