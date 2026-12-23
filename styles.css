@@ -1224,10 +1224,6 @@ html.tsf-holiday-mode body > *:not(#tsfHolidayBanner) {
   background: #000000;
 }
 
-.tsf-holiday-banner__bg {
-  display: none;
-}
-
 .tsf-holiday-snow {
   position: absolute;
   inset: 0;
@@ -1247,6 +1243,7 @@ html.tsf-holiday-mode body > *:not(#tsfHolidayBanner) {
   height: min(100dvh, calc(100vw * 16 / 9));
   max-width: 100%;
   max-height: 100%;
+  background: transparent;
   animation: tsfStageEnter 0.65s var(--ease) both;
 }
 
@@ -1258,15 +1255,15 @@ html.tsf-holiday-mode body > *:not(#tsfHolidayBanner) {
   mix-blend-mode: screen;
   background:
     radial-gradient(
-      ellipse 68% 20% at 50% 51%,
-      rgba(126, 200, 50, 0.18) 0%,
-      rgba(220, 38, 38, 0.08) 52%,
-      transparent 76%
+      ellipse 46% 32% at 50% 51%,
+      rgba(126, 200, 50, 0.14) 0%,
+      rgba(220, 38, 38, 0.05) 48%,
+      transparent 78%
     ),
     radial-gradient(
-      ellipse 52% 11% at 50% 20%,
-      rgba(255, 255, 255, 0.09) 0%,
-      transparent 70%
+      ellipse 34% 16% at 50% 20%,
+      rgba(255, 255, 255, 0.06) 0%,
+      transparent 72%
     );
   animation: tsfGlowPulse 3.8s ease-in-out infinite;
   will-change: opacity, transform;
@@ -1388,48 +1385,45 @@ html.tsf-holiday-mode body > *:not(#tsfHolidayBanner) {
   }
 }
 
-/* Desktop / Tablet Landscape adaptation */
+/* Desktop / Tablet Landscape adaptation — seamless pure black + continuous full-viewport glow */
 @media (min-aspect-ratio: 3/4) {
-  .tsf-holiday-banner__bg {
-    display: block;
-    position: absolute;
-    inset: -8%;
-    z-index: 0;
-    background: #000000 url("assets/banner-tsf.jpg?v=1") center / cover no-repeat;
-    filter: blur(56px) brightness(0.36) saturate(1.15);
-    opacity: 0.72;
-    pointer-events: none;
-    transform: translateZ(0);
-  }
-
-  .tsf-holiday-banner::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background: radial-gradient(
-      ellipse at center,
-      rgba(0, 0, 0, 0.98) 0%,
-      rgba(0, 0, 0, 0.85) 38%,
-      rgba(0, 0, 0, 0.58) 65%,
-      rgba(0, 0, 0, 0.92) 100%
-    );
-    pointer-events: none;
+  .tsf-holiday-glow {
+    background:
+      radial-gradient(
+        ellipse 42% 38% at 50% 50%,
+        rgba(126, 200, 50, 0.13) 0%,
+        rgba(126, 200, 50, 0.05) 38%,
+        rgba(200, 36, 36, 0.03) 58%,
+        transparent 80%
+      ),
+      radial-gradient(
+        ellipse 28% 18% at 50% 19%,
+        rgba(255, 255, 255, 0.05) 0%,
+        transparent 75%
+      );
   }
 
   .tsf-holiday-stage {
     -webkit-mask-image: linear-gradient(
       to right,
       transparent 0%,
-      #000 2.5%,
-      #000 97.5%,
+      rgba(0, 0, 0, 0.32) 2%,
+      rgba(0, 0, 0, 0.78) 4.5%,
+      #000 7%,
+      #000 93%,
+      rgba(0, 0, 0, 0.78) 95.5%,
+      rgba(0, 0, 0, 0.32) 98%,
       transparent 100%
     );
     mask-image: linear-gradient(
       to right,
       transparent 0%,
-      #000 2.5%,
-      #000 97.5%,
+      rgba(0, 0, 0, 0.32) 2%,
+      rgba(0, 0, 0, 0.78) 4.5%,
+      #000 7%,
+      #000 93%,
+      rgba(0, 0, 0, 0.78) 95.5%,
+      rgba(0, 0, 0, 0.32) 98%,
       transparent 100%
     );
   }

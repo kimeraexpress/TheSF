@@ -306,10 +306,7 @@ function renderHolidayBanner() {
   banner.className = "tsf-holiday-banner";
   banner.setAttribute("aria-label", "Buone Feste da The Smoke Farm Italy");
   banner.innerHTML = `
-    <div class="tsf-holiday-banner__bg" aria-hidden="true"></div>
-    <canvas class="tsf-holiday-snow" aria-hidden="true"></canvas>
     <div class="tsf-holiday-stage">
-      <div class="tsf-holiday-glow" aria-hidden="true"></div>
       <img
         src="assets/banner-tsf.jpg?v=1"
         alt="Buone Feste da The Smoke Farm Italy"
@@ -328,6 +325,8 @@ function renderHolidayBanner() {
         class="tsf-holiday-layer tsf-holiday-layer--bot"
       />
     </div>
+    <div class="tsf-holiday-glow" aria-hidden="true"></div>
+    <canvas class="tsf-holiday-snow" aria-hidden="true"></canvas>
   `;
   document.body.prepend(banner);
   startHolidaySnow(banner.querySelector(".tsf-holiday-snow"));
