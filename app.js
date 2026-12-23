@@ -307,13 +307,97 @@ function renderHolidayBanner() {
   banner.setAttribute("aria-label", "Buone Feste da The Smoke Farm Italy");
   banner.innerHTML = `
     <div class="tsf-holiday-banner__bg" aria-hidden="true"></div>
-    <img
-      src="assets/banner-tsf.jpg?v=1"
-      alt="Buone Feste da The Smoke Farm Italy"
-      class="tsf-holiday-banner__img"
-    />
+    <canvas class="tsf-holiday-snow" aria-hidden="true"></canvas>
+    <div class="tsf-holiday-stage">
+      <div class="tsf-holiday-glow" aria-hidden="true"></div>
+      <img
+        src="assets/banner-tsf.jpg?v=1"
+        alt="Buone Feste da The Smoke Farm Italy"
+        class="tsf-holiday-layer tsf-holiday-layer--top"
+      />
+      <img
+        src="assets/banner-tsf.jpg?v=1"
+        alt=""
+        aria-hidden="true"
+        class="tsf-holiday-layer tsf-holiday-layer--mid"
+      />
+      <img
+        src="assets/banner-tsf.jpg?v=1"
+        alt=""
+        aria-hidden="true"
+        class="tsf-holiday-layer tsf-holiday-layer--bot"
+      />
+    </div>
   `;
   document.body.prepend(banner);
+  startHolidaySnow(banner.querySelector(".tsf-holiday-snow"));
+}
+
+function startHolidaySnow(canvas) {
+  if (!canvas || !canvas.getContext) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+
+  const ctx = canvas.getContext("2d");
+  let width = 0;
+  let height = 0;
+  let flakes = [];
+  let rafId = null;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const targetCount = width > 768 ? 56 : 36;
+    if (flakes.length !== targetCount) {
+      flakes = Array.from({ length: targetCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 0.9 + Math.random() * 2.1,
+        vy: 0.35 + Math.random() * 0.85,
+        swayAmp: 0.25 + Math.random() * 0.65,
+        swaySpeed: 0.004 + Math.random() * 0.008,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.22 + Math.random() * 0.55
+      }));
+    }
+  }
+
+  function tick() {
+    if (!document.hidden) {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.phase += f.swaySpeed;
+        f.y += f.vy;
+        f.x += Math.sin(f.phase) * f.swayAmp;
+
+        if (f.y > height + 8) {
+          f.y = -8;
+          f.x = Math.random() * width;
+        }
+        if (f.x < -8) f.x = width + 8;
+        if (f.x > width + 8) f.x = -8;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 255, 255, " + f.alpha.toFixed(2) + ")";
+        ctx.fill();
+      }
+    }
+    rafId = window.requestAnimationFrame(tick);
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+  tick();
 }
 
 // ============================================================================
