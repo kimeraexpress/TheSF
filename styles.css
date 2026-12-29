@@ -1191,7 +1191,10 @@ body.modal-open {
 }
 
 /* ==========================================================================
-   HOLIDAY BANNER LOCK SCREEN (TEMPORARY)
+   HOLIDAY BANNER LOCK SCREEN & READ-ONLY MENU MODE (TEMPORARY)
+   1) tsf-holiday-mode: blocco totale a tutto schermo (solo banner)
+   2) tsf-holiday-menu-mode: banner animato fisso sopra al menu nella stessa pagina
+      con catalogo e video visibili in sola visualizzazione (ordini/contatti nascosti).
    ========================================================================== */
 html.tsf-holiday-mode,
 html.tsf-holiday-mode body {
@@ -1205,6 +1208,34 @@ html.tsf-holiday-mode body {
 }
 
 html.tsf-holiday-mode body > *:not(#tsfHolidayBanner) {
+  display: none !important;
+}
+
+/* Modalità Menu Sola Visualizzazione: nasconde bottoni ordine/chat/contatti fin dal caricamento */
+html.tsf-holiday-menu-mode .site-header {
+  position: sticky;
+  top: 0;
+}
+
+html.tsf-holiday-menu-mode .main-content {
+  padding-top: 20px;
+  min-height: auto;
+}
+
+html.tsf-holiday-menu-mode .hero-section {
+  padding-top: 24px;
+}
+
+html.tsf-holiday-menu-mode .vault-page {
+  padding-top: 24px;
+  min-height: auto;
+}
+
+html.tsf-holiday-menu-mode .site-header .header-actions,
+html.tsf-holiday-menu-mode .contact-box > *:not(.tsf-holiday-notice),
+html.tsf-holiday-menu-mode .drawer-actions,
+html.tsf-holiday-menu-mode a[href*="t.me"],
+html.tsf-holiday-menu-mode a[href*="signal.me"] {
   display: none !important;
 }
 
@@ -1222,6 +1253,284 @@ html.tsf-holiday-mode body > *:not(#tsfHolidayBanner) {
   padding: 0;
   overflow: hidden;
   background: #000000;
+}
+
+/* In modalità menu: il banner sta in flusso in cima alla pagina sopra al menu */
+html.tsf-holiday-menu-mode .tsf-holiday-banner {
+  position: relative;
+  inset: auto;
+  z-index: 5;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 520px;
+  border-bottom: 1px solid rgba(126, 200, 50, 0.22);
+}
+
+.tsf-holiday-scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(8, 12, 8, 0.88);
+  border: 1px solid rgba(126, 200, 50, 0.52);
+  color: #f1f5f9;
+  font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.9),
+    0 0 22px rgba(126, 200, 50, 0.24);
+  transition: transform 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+
+.tsf-holiday-scroll-hint:hover,
+.tsf-holiday-scroll-hint:active {
+  transform: translateX(-50%) translateY(-2px);
+  border-color: var(--gold-hot);
+  color: #ffffff;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.95),
+    0 0 28px rgba(146, 240, 57, 0.42);
+}
+
+.tsf-holiday-scroll-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold-hot);
+  box-shadow: 0 0 10px var(--gold-hot);
+  flex-shrink: 0;
+  animation: tsfScrollDotPulse 1.8s ease-in-out infinite;
+}
+
+.tsf-holiday-scroll-arrow {
+  width: 14px;
+  height: 14px;
+  color: var(--gold-hot);
+  flex-shrink: 0;
+  animation: tsfScrollArrowBounce 1.8s ease-in-out infinite;
+}
+
+@keyframes tsfScrollDotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+@keyframes tsfScrollArrowBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+/* Header badge sola consultazione */
+.tsf-header-holiday-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(126, 200, 50, 0.14);
+  border: 1px solid rgba(126, 200, 50, 0.45);
+  color: #d9f99d;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tsf-hero-holiday-pill {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(126, 200, 50, 0.12);
+  border: 1px solid rgba(126, 200, 50, 0.42);
+  color: #d9f99d;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Compact animated banner card sulle pagine categorie (ASH / WEED) */
+.tsf-holiday-vault-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 12% 50%, rgba(126, 200, 50, 0.14), transparent 55%),
+    rgba(12, 14, 12, 0.94);
+  border: 1px solid rgba(126, 200, 50, 0.38);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.7),
+    0 0 24px rgba(126, 200, 50, 0.14);
+}
+
+.tsf-holiday-vault-card__thumb {
+  position: relative;
+  width: 64px;
+  height: 114px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000000;
+  border: 1px solid rgba(126, 200, 50, 0.45);
+  box-shadow: 0 0 18px rgba(126, 200, 50, 0.22);
+}
+
+.tsf-holiday-vault-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  animation: tsfPulseLogo 3.6s ease-in-out infinite;
+}
+
+.tsf-holiday-vault-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+}
+
+.tsf-holiday-vault-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(126, 200, 50, 0.16);
+  border: 1px solid rgba(126, 200, 50, 0.45);
+  color: var(--gold-hot);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tsf-holiday-vault-card__title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.tsf-holiday-vault-card__desc {
+  font-size: 12px;
+  color: var(--bone-muted);
+  line-height: 1.45;
+}
+
+.tsf-holiday-vault-card__link {
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(126, 200, 50, 0.35);
+  color: #d9f99d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: all 180ms var(--ease);
+}
+
+.tsf-holiday-vault-card__link:hover {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #000000;
+}
+
+/* Avviso sola lettura nel Contact Box e nel Video Drawer */
+.tsf-holiday-notice,
+.tsf-drawer-holiday-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(126, 200, 50, 0.08);
+  border: 1px solid rgba(126, 200, 50, 0.35);
+}
+
+.tsf-drawer-holiday-notice {
+  margin-top: auto;
+}
+
+.tsf-holiday-notice__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-hot);
+}
+
+.tsf-holiday-notice__title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.tsf-holiday-notice__desc {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--bone-muted);
+  max-width: 440px;
+}
+
+@media (max-width: 600px) {
+  .tsf-header-holiday-pill {
+    padding: 5px 10px;
+    font-size: 9.5px;
+  }
+
+  .tsf-holiday-scroll-hint {
+    bottom: 14px;
+    padding: 8px 14px;
+    font-size: 10px;
+  }
+
+  .tsf-holiday-vault-card {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .tsf-holiday-vault-card__thumb {
+    width: 54px;
+    height: 96px;
+  }
 }
 
 .tsf-holiday-snow {
@@ -1432,7 +1741,10 @@ html.tsf-holiday-mode body > *:not(#tsfHolidayBanner) {
 @media (prefers-reduced-motion: reduce) {
   .tsf-holiday-stage,
   .tsf-holiday-glow,
-  .tsf-holiday-layer {
+  .tsf-holiday-layer,
+  .tsf-holiday-scroll-dot,
+  .tsf-holiday-scroll-arrow,
+  .tsf-holiday-vault-card__thumb img {
     animation: none !important;
   }
 }

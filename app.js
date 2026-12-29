@@ -239,20 +239,24 @@ function openDrawer(videoId) {
 
   // Set Info
   drawerBadge.textContent = (item.category || "").toUpperCase();
-  drawerAvailText.textContent = item.availability || "Disponibile su Lista Privata";
+  drawerAvailText.textContent = isHolidayMenuActive()
+    ? "Solo Visualizzazione • Ordini Sospesi per le Feste"
+    : item.availability || "Disponibile su Lista Privata";
   drawerTitle.textContent = item.title;
   drawerDescription.textContent = item.description;
 
   // Set Tags
   drawerTags.innerHTML = (item.tags || []).map((tag) => `<span>${tag}</span>`).join("");
 
-  // Set Direct Contact Link Parameters
-  const message = encodeURIComponent(`Ciao, vorrei maggiori dettagli su: ${item.title}`);
-  if (drawerTelegramBtn) {
-    drawerTelegramBtn.href = `${CONFIG.telegramChatUrl}?text=${message}`;
-  }
-  if (drawerSignalBtn) {
-    drawerSignalBtn.href = CONFIG.signalUrl;
+  // Set Direct Contact Link Parameters (solo quando gli ordini sono sbloccati)
+  if (!isHolidayMenuActive()) {
+    const message = encodeURIComponent(`Ciao, vorrei maggiori dettagli su: ${item.title}`);
+    if (drawerTelegramBtn) {
+      drawerTelegramBtn.href = `${CONFIG.telegramChatUrl}?text=${message}`;
+    }
+    if (drawerSignalBtn) {
+      drawerSignalBtn.href = CONFIG.signalUrl;
+    }
   }
 
   videoDrawer.classList.add("is-open");
@@ -284,21 +288,39 @@ document.addEventListener("keydown", (e) => {
 
 // ============================================================================
 // TEMPORARY HOLIDAY BANNER MODE
+// Valori possibili:
+// - "lock"      : sito bloccato a tutto schermo (solo banner natalizio)
+// - "menu-only" : banner natalizio animato sempre fisso sopra al menu + sola
+//                 visualizzazione catalogo e video (ordini/contatti nascosti)
+// - false       : sito sbloccato al 100% come prima delle feste
 // ============================================================================
-const HOLIDAY_MODE = true;
+const HOLIDAY_MODE = "menu-only";
 
-function isHolidayBannerActive() {
-  return HOLIDAY_MODE && !window.location.hostname.includes("details");
+function isIngrossoHost() {
+  return !window.location.hostname.includes("details");
 }
 
-function renderHolidayBanner() {
-  document.documentElement.classList.add("tsf-holiday-mode");
-  document.querySelectorAll("video").forEach((video) => {
-    try {
-      video.pause();
-    } catch (e) {}
-  });
+function isHolidayLockActive() {
+  return isIngrossoHost() && (HOLIDAY_MODE === true || HOLIDAY_MODE === "lock");
+}
 
+function isHolidayMenuActive() {
+  return isIngrossoHost() && HOLIDAY_MODE === "menu-only";
+}
+
+function applyRootHolidayClass() {
+  if (isHolidayLockActive()) {
+    document.documentElement.classList.remove("tsf-holiday-menu-mode");
+    document.documentElement.classList.add("tsf-holiday-mode");
+  } else if (isHolidayMenuActive()) {
+    document.documentElement.classList.remove("tsf-holiday-mode");
+    document.documentElement.classList.add("tsf-holiday-menu-mode");
+  } else {
+    document.documentElement.classList.remove("tsf-holiday-mode", "tsf-holiday-menu-mode");
+  }
+}
+
+function renderHolidayBanner(includeScrollHint) {
   if (document.getElementById("tsfHolidayBanner") || !document.body) return;
 
   const banner = document.createElement("section");
@@ -327,12 +349,132 @@ function renderHolidayBanner() {
     </div>
     <div class="tsf-holiday-glow" aria-hidden="true"></div>
     <canvas class="tsf-holiday-snow" aria-hidden="true"></canvas>
+    ${
+      includeScrollHint
+        ? `
+      <button type="button" class="tsf-holiday-scroll-hint" id="btnScrollToMenu">
+        <span class="tsf-holiday-scroll-dot" aria-hidden="true"></span>
+        <span>SCORRI PER IL MENU • SOLO VISIONE</span>
+        <svg class="tsf-holiday-scroll-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14"></path>
+          <path d="m19 12-7 7-7-7"></path>
+        </svg>
+      </button>
+    `
+        : ""
+    }
   `;
   document.body.prepend(banner);
-  startHolidaySnow(banner.querySelector(".tsf-holiday-snow"));
+  startHolidaySnow(banner.querySelector(".tsf-holiday-snow"), banner);
+
+  if (includeScrollHint) {
+    const scrollBtn = document.getElementById("btnScrollToMenu");
+    if (scrollBtn) {
+      scrollBtn.addEventListener("click", () => {
+        const target = document.getElementById("siteHeader") || document.querySelector(".main-content");
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+  }
 }
 
-function startHolidaySnow(canvas) {
+function mountHolidayReadOnlyMenu() {
+  applyRootHolidayClass();
+  const isCategoryPage = Boolean(document.getElementById("videoGrid"));
+
+  // Sulla Home (e Classic): lascia il banner animato full-size fisso in cima sopra al menu
+  if (!isCategoryPage) {
+    renderHolidayBanner(true);
+  }
+
+  // Header: sostituisci i link Telegram/Signal nascosti con il badge "Menu Solo Visione"
+  const header = document.getElementById("siteHeader");
+  if (header && !document.getElementById("tsfHeaderHolidayPill")) {
+    const pill = document.createElement("div");
+    pill.id = "tsfHeaderHolidayPill";
+    pill.className = "tsf-header-holiday-pill";
+    pill.innerHTML = `
+      <span class="tsf-holiday-scroll-dot" aria-hidden="true"></span>
+      <span>MENU SOLO VISIONE</span>
+    `;
+    header.appendChild(pill);
+  }
+
+  // Home Hero: pill informativo subito sopra alle categorie ASH / WEED
+  const heroTitles = document.querySelector(".hero-titles");
+  if (heroTitles && !document.getElementById("tsfHeroHolidayPill")) {
+    const heroPill = document.createElement("span");
+    heroPill.id = "tsfHeroHolidayPill";
+    heroPill.className = "tsf-hero-holiday-pill";
+    heroPill.textContent = "ORDINI SOSPESI PER LE FESTE • SOLO CONSULTAZIONE";
+    heroTitles.appendChild(heroPill);
+  }
+
+  // Pagine Categorie (ASH / WEED): mini banner natalizio animato fisso in cima al catalogo
+  const vaultContainer = document.querySelector(".vault-container");
+  const vaultTopBar = document.querySelector(".vault-top-bar");
+  if (vaultContainer && vaultTopBar && !document.getElementById("tsfHolidayVaultCard")) {
+    const vaultCard = document.createElement("div");
+    vaultCard.id = "tsfHolidayVaultCard";
+    vaultCard.className = "tsf-holiday-vault-card";
+    vaultCard.innerHTML = `
+      <a href="index.html" class="tsf-holiday-vault-card__thumb" aria-label="Rivedi il banner animato di Natale">
+        <img src="assets/banner-tsf.jpg?v=1" alt="Buone Feste da The Smoke Farm Italy" />
+      </a>
+      <div class="tsf-holiday-vault-card__body">
+        <span class="tsf-holiday-vault-card__badge">CHIUSURA FESTIVA • SOLO VISIONE</span>
+        <div class="tsf-holiday-vault-card__title">Menu in Anteprima — Ordini Sospesi per le Feste</div>
+        <p class="tsf-holiday-vault-card__desc">
+          Puoi sfogliare liberamente tutti i prodotti e guardare i video per scegliere cosa ordinare appena sbloccheremo il sito dopo le feste.
+        </p>
+        <a href="index.html" class="tsf-holiday-vault-card__link">Vedi Banner Natale</a>
+      </div>
+    `;
+    vaultContainer.insertBefore(vaultCard, vaultTopBar);
+  }
+
+  // Sostituisci i box contatti Telegram/Signal con avviso festivo di sola consultazione
+  document.querySelectorAll(".contact-box").forEach((box, idx) => {
+    if (box.querySelector(".tsf-holiday-notice")) return;
+    const notice = document.createElement("div");
+    notice.id = "tsfHolidayNotice-" + idx;
+    notice.className = "tsf-holiday-notice";
+    notice.innerHTML = `
+      <span class="tsf-holiday-notice__kicker">
+        <span class="tsf-holiday-scroll-dot" aria-hidden="true"></span>
+        <span>CHIUSURA FESTIVA • SOLO VISUALIZZAZIONE</span>
+      </span>
+      <h3 class="tsf-holiday-notice__title">Ordini e Contatti Sospesi per le Festività</h3>
+      <p class="tsf-holiday-notice__desc">
+        Il catalogo resta consultabile per farti vedere prodotti, strain e video disponibili. Appena finiscono le feste riattiveremo ordini e contatti Telegram &amp; Signal.
+      </p>
+    `;
+    box.appendChild(notice);
+  });
+
+  // Nel Drawer video prodotto: nascondi bottoni ordine e mostra avviso
+  const drawerInfo = document.querySelector(".drawer-info");
+  if (drawerInfo && !document.getElementById("tsfDrawerHolidayNotice")) {
+    const drawerNotice = document.createElement("div");
+    drawerNotice.id = "tsfDrawerHolidayNotice";
+    drawerNotice.className = "tsf-drawer-holiday-notice";
+    drawerNotice.innerHTML = `
+      <span class="tsf-holiday-notice__kicker">
+        <span class="tsf-holiday-scroll-dot" aria-hidden="true"></span>
+        <span>SOLO CONSULTAZIONE</span>
+      </span>
+      <h4 class="tsf-holiday-notice__title">Ordini Sospesi per le Feste</h4>
+      <p class="tsf-holiday-notice__desc">
+        Puoi guardare il video e gli strain disponibili in anteprima. Potrai ordinare questo lotto appena sblocchiamo il sito al termine delle feste.
+      </p>
+    `;
+    drawerInfo.appendChild(drawerNotice);
+  }
+}
+
+function startHolidaySnow(canvas, container) {
   if (!canvas || !canvas.getContext) return;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     return;
@@ -346,8 +488,8 @@ function startHolidaySnow(canvas) {
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = window.innerWidth;
-    height = window.innerHeight;
+    width = (container && container.clientWidth) || window.innerWidth;
+    height = (container && container.clientHeight) || window.innerHeight;
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     canvas.style.width = width + "px";
@@ -403,18 +545,28 @@ function startHolidaySnow(canvas) {
 // INITIALIZATION
 // ============================================================================
 function startApp() {
-  if (isHolidayBannerActive()) {
-    renderHolidayBanner();
+  applyRootHolidayClass();
+
+  if (isHolidayLockActive()) {
+    document.querySelectorAll("video").forEach((video) => {
+      try {
+        video.pause();
+      } catch (e) {}
+    });
+    renderHolidayBanner(false);
     return;
   }
+
+  if (isHolidayMenuActive()) {
+    mountHolidayReadOnlyMenu();
+  }
+
   bindVideoCardEvents();
   loadDynamicProducts();
 }
 
 if (document.readyState === "loading") {
-  if (isHolidayBannerActive()) {
-    document.documentElement.classList.add("tsf-holiday-mode");
-  }
+  applyRootHolidayClass();
   document.addEventListener("DOMContentLoaded", startApp);
 } else {
   startApp();
